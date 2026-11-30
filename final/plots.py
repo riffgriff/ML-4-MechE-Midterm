@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 import numpy as np
 
-from final.main import FIGURE_DIR, FREQUENCY_BANDS, BAND_LABELS
+from final.data_and_split import FIGURE_DIR, FREQUENCY_BANDS, BAND_LABELS
 
 plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.labelsize": 11,
                      "legend.fontsize": 9, "figure.dpi": 100})
