@@ -1,7 +1,8 @@
 """Stage 2 - MLP study with grouped cross-validation (DEVELOPMENT DATA ONLY).
 
 Run from the repository root:   python -m final.select_mlp
-(about 30 minutes on a laptop CPU; finished runs are cached, so a re-run is fast)
+(about one hour on a laptop CPU; every finished training run is cached in
+results/validation/mlp_cv_runs_cache.json, so an interrupted run can simply be restarted)
 
 How one MLP configuration is scored (Ch. 5 notes p. 9, Ch. 5 guided exercise Step 4):
   - for each of the 5 official grouped folds, train on the fold's training
@@ -13,17 +14,22 @@ How one MLP configuration is scored (Ch. 5 notes p. 9, Ch. 5 guided exercise Ste
   The final model (evaluate_test.py) is retrained on ALL development data for E* epochs,
   so neither early stopping nor any other choice ever looks at the test set.
 
-Stages (each one changes ONE kind of decision, the others stay fixed):
-  S1 Griffin's reference configuration
-  S2 optimizer (SGD / Adam / AdamW) with a small learning-rate grid for each
-  S3 architecture (number of layers and neurons)
-  S4 activation (tanh / ReLU)
-  S5 weight decay
-  S6 batch size
-  Final rule, defined before looking at the results:
-    "best"          = lowest mean CV RMSE among all configurations run with 3 seeds
-    "parsimonious"  = fewest parameters with CV MSE <= 1.10 x best CV MSE (Ch. 3 GE Step 9)
-  S7 the best configuration with PCA inputs (5, 4, 3 components)
+Stages (decided before running; no architecture gets special treatment):
+  A  architecture x activation: single hidden layers of 8, 16, 32, 64 neurons (the width
+     sweep of the Ch. 5 guided exercise, Task 1) and two hidden layers 8-8, 16-16, 32-32,
+     each with ReLU (course exercises) and tanh (Griffin's prototype). Optimizer Adam (HW3),
+     weight decay 1e-4, batch 128. Each combination gets its own learning rate from
+     {1e-3, 3e-3, 1e-2} (1 seed), then 3 seeds at that learning rate.
+     -> "A-best" (lowest CV) and "A-parsimonious" (parsimony rule below).
+  B  optimizer: SGD, Adam and AdamW for A-best and A-parsimonious, each optimizer with its
+     own learning-rate grid (1 seed), then 3 seeds at its best rate.
+  C  weight decay {0, 1e-4, 1e-3, 1e-2} and D batch size {32, 64, 128} for both candidates.
+  Final rule over every configuration run with 3 seeds:
+    "best"          = lowest mean CV RMSE
+    "parsimonious"  = fewest parameters with CV MSE <= 1.10 x best CV MSE
+                      (course parsimony rule, Ch. 3 guided exercise Step 9, p. 11)
+  E  the best configuration with PCA inputs (5, 4, 3 components).
+Griffin's prototype (5-32-32-1, tanh, AdamW, lr 1e-3) is also scored as a reference only.
 A staged search is NOT a guarantee of the global optimum: hyperparameters interact.
 """
 import csv
@@ -38,10 +44,14 @@ from final import plots
 
 CACHE_FILE = os.path.join(fm.VALIDATION_DIR, "mlp_cv_runs_cache.json")
 
-REFERENCE = {"hidden": [32, 32], "activation": "tanh", "optimizer": "AdamW",
-             "learn_rate": 1e-3, "weight_decay": 1e-4, "batch_size": 128, "max_epochs": 2000}
-LEARNING_RATES = {"SGD": [0.01, 0.03, 0.1], "Adam": [3e-4, 1e-3, 3e-3], "AdamW": [3e-4, 1e-3, 3e-3]}
-ARCHITECTURES = [[8], [16], [32], [16, 16], [32, 32]]
+# Griffin's prototype, scored only as a reference (not used as a starting point)
+GRIFFIN_PROTOTYPE = {"hidden": [32, 32], "activation": "tanh", "optimizer": "AdamW",
+                     "learn_rate": 1e-3, "weight_decay": 1e-4, "batch_size": 128, "max_epochs": 2000}
+# common settings of stage A (Adam with weight decay 1e-4 as in HW3)
+STAGE_A = {"optimizer": "Adam", "weight_decay": 1e-4, "batch_size": 128, "max_epochs": 2000}
+ARCHITECTURES = [[8], [16], [32], [64], [8, 8], [16, 16], [32, 32]]
+ACTIVATIONS = ["relu", "tanh"]
+LEARNING_RATES = {"SGD": [0.03, 0.1, 0.3], "Adam": [1e-3, 3e-3, 1e-2], "AdamW": [1e-3, 3e-3, 1e-2]}
 WEIGHT_DECAYS = [0.0, 1e-4, 1e-3, 1e-2]
 BATCH_SIZES = [32, 64, 128]
 
@@ -112,78 +122,97 @@ class MLPStudy:
         return row
 
 
+def tune_learning_rate(study, config, rates, seeds, stage):
+    # learning-rate grid with the first seed, then all seeds at the best rate
+    grid = [study.evaluate(dict(config, learn_rate=lr), seeds[:1], stage + " lr grid (1 seed)") for lr in rates]
+    best_lr = min(grid, key=lambda r: r["cv_rmse"])["config"]["learn_rate"]
+    return study.evaluate(dict(config, learn_rate=best_lr), seeds, stage + " (3 seeds)")
+
+
+def parsimonious_row(rows):
+    best = min(rows, key=lambda r: r["cv_rmse"])
+    return min([r for r in rows if r["cv_rmse"] ** 2 <= 1.10 * best["cv_rmse"] ** 2],
+               key=lambda r: (r["n_parameters"], r["cv_rmse"]))
+
+
 def main():
     torch.set_num_threads(4)
     study = MLPStudy()
     seeds = fm.SEEDS
 
-    ### S1 - Griffin's reference configuration ###
-    reference = study.evaluate(dict(REFERENCE), seeds, "S1 reference")
+    ### reference: Griffin's prototype, retrained with the corrected protocol ###
+    reference = study.evaluate(dict(GRIFFIN_PROTOTYPE), seeds, "Ref Griffin prototype")
 
-    ### S2 - optimizers: learning-rate grid with the first seed, then 3 seeds for the best rate ###
-    best_rate_rows = []
-    for opt, rates in LEARNING_RATES.items():
-        grid_rows = []
-        for lr in rates:
-            cfg = dict(REFERENCE, optimizer=opt, learn_rate=lr)
-            grid_rows.append(study.evaluate(cfg, seeds[:1], "S2 lr grid (1 seed)"))
-        best_lr = min(grid_rows, key=lambda r: r["cv_rmse"])["config"]["learn_rate"]
-        best_rate_rows.append(study.evaluate(dict(REFERENCE, optimizer=opt, learn_rate=best_lr), seeds,
-                                             "S2 optimizer (3 seeds)"))
-    chosen_opt = min(best_rate_rows, key=lambda r: r["cv_rmse"])["config"]
-    plots.plot_curves([(r["mean_val_curve"], r["min_val_curve"], r["max_val_curve"]) for r in best_rate_rows],
-                      [f"{r['config']['optimizer']} (lr = {r['config']['learn_rate']:g})" for r in best_rate_rows],
-                      "Optimizers on the 5-32-32-1 tanh network: validation curves\n"
-                      "(line: mean of 3 seeds, band: min-max)", "fig09_optimizer_validation_curves", ylim=(2.0, 6.0))
-    plots.plot_curves([(r["mean_train_curve"], r["mean_train_curve"], r["mean_train_curve"]) for r in best_rate_rows],
-                      [f"{r['config']['optimizer']} (lr = {r['config']['learn_rate']:g})" for r in best_rate_rows],
-                      "Optimizers: training RMSE on the fold training data (mean of 3 seeds)",
-                      "fig09b_optimizer_training_curves", ylim=(0.0, 6.0))
+    ### A - architecture x activation (each with its own Adam learning rate) ###
+    a_rows = []
+    for hidden in ARCHITECTURES:
+        for act in ACTIVATIONS:
+            a_rows.append(tune_learning_rate(study, dict(STAGE_A, hidden=hidden, activation=act),
+                                             LEARNING_RATES["Adam"], seeds, "A arch x activation"))
+    a_best = min(a_rows, key=lambda r: r["cv_rmse"])
+    a_pars = parsimonious_row(a_rows)
+    print("A-best:", a_best["description"], "| A-parsimonious:", a_pars["description"], flush=True)
+    plots.plot_architecture_activation(a_rows, "fig08_mlp_architectures_activations")
 
-    ### S3 - architectures with the chosen optimizer ###
-    arch_rows = [study.evaluate(dict(chosen_opt, hidden=h), seeds, "S3 architecture") for h in ARCHITECTURES]
-    arch_best = min(arch_rows, key=lambda r: r["cv_rmse"])
-    arch_pars = min([r for r in arch_rows if r["cv_rmse"] ** 2 <= 1.10 * arch_best["cv_rmse"] ** 2],
-                    key=lambda r: (r["n_parameters"], r["cv_rmse"]))
-    plots.plot_seed_points(["-".join(map(str, r["config"]["hidden"])) for r in arch_rows],
-                           [r["cv_rmse_per_seed"] for r in arch_rows], [r["n_parameters"] for r in arch_rows],
-                           "Trainable parameters (log scale)", f"Hidden-layer architectures ({chosen_opt['optimizer']}, tanh)",
-                           "fig08_mlp_architectures", xlog=True)
+    ### B - optimizers for both candidates ###
+    candidates = [("best", a_best), ("parsimonious", a_pars)] if a_pars is not a_best else [("best", a_best)]
+    b_rows_by_candidate = {}
+    for tag, row in candidates:
+        b_rows = []
+        for opt in ["SGD", "Adam", "AdamW"]:
+            b_rows.append(tune_learning_rate(study, dict(row["config"], optimizer=opt),
+                                             LEARNING_RATES[opt], seeds, f"B optimizer ({tag})"))
+        b_rows_by_candidate[tag] = b_rows
+        net = "5-" + "-".join(map(str, row["config"]["hidden"])) + "-1 " + row["config"]["activation"]
+        plots.plot_curves([(r["mean_val_curve"], r["min_val_curve"], r["max_val_curve"]) for r in b_rows],
+                          [f"{r['config']['optimizer']} (lr = {r['config']['learn_rate']:g})" for r in b_rows],
+                          f"Optimizers on the {net} network: validation curves\n(line: mean of 3 seeds, band: min-max)",
+                          f"fig09_optimizer_validation_curves_{tag}", ylim=(2.0, 6.0))
+        plots.plot_curves([(r["mean_train_curve"], r["mean_train_curve"], r["mean_train_curve"]) for r in b_rows],
+                          [f"{r['config']['optimizer']} (lr = {r['config']['learn_rate']:g})" for r in b_rows],
+                          f"Optimizers on the {net} network: training RMSE (mean of 3 seeds)",
+                          f"fig09b_optimizer_training_curves_{tag}", ylim=(0.0, 6.0))
 
-    ### S4 - activation function (tanh vs ReLU) for the best and the parsimonious architecture ###
-    act_rows = []
-    for row in {id(arch_best): arch_best, id(arch_pars): arch_pars}.values():
-        for act in ["tanh", "relu"]:
-            act_rows.append(study.evaluate(dict(row["config"], activation=act), seeds, "S4 activation"))
-    current = min(act_rows, key=lambda r: r["cv_rmse"])["config"]
-    plots.plot_seed_points([f"{'-'.join(map(str, r['config']['hidden']))}\n{r['config']['activation']}" for r in act_rows],
-                           [r["cv_rmse_per_seed"] for r in act_rows], list(range(len(act_rows))),
-                           "Configuration", "Activation functions", "fig10_mlp_activation")
+    ### C - weight decay and D - batch size for both candidates ###
+    for tag, row in candidates:
+        current = min(b_rows_by_candidate[tag], key=lambda r: r["cv_rmse"])["config"]
+        c_rows = [study.evaluate(dict(current, weight_decay=wd), seeds, f"C weight decay ({tag})")
+                  for wd in WEIGHT_DECAYS]
+        current = min(c_rows, key=lambda r: r["cv_rmse"])["config"]
+        for bs in BATCH_SIZES:
+            study.evaluate(dict(current, batch_size=bs), seeds, f"D batch size ({tag})")
 
-    ### S5 - weight decay and S6 - batch size, around the current best ###
-    wd_rows = [study.evaluate(dict(current, weight_decay=wd), seeds, "S5 weight decay") for wd in WEIGHT_DECAYS]
-    current = min(wd_rows, key=lambda r: r["cv_rmse"])["config"]
-    bs_rows = [study.evaluate(dict(current, batch_size=bs), seeds, "S6 batch size") for bs in BATCH_SIZES]
-
-    ### final rule over every configuration evaluated with 3 seeds ###
+    ### final rule over every configuration evaluated with 3 seeds (the reference included) ###
     three_seed = {}
     for r in study.summary:
         if r["n_seeds"] == 3 and r["pca_k"] is None:
             three_seed[r["description"]] = r                      # duplicates collapse
-    candidates = list(three_seed.values())
-    final_best = min(candidates, key=lambda r: r["cv_rmse"])
-    final_pars = min([r for r in candidates if r["cv_rmse"] ** 2 <= 1.10 * final_best["cv_rmse"] ** 2],
-                     key=lambda r: (r["n_parameters"], r["cv_rmse"]))
-    print("\nSelected (best):        ", final_best["description"], f"{final_best['cv_rmse']:.4f} dB")
-    print("Selected (parsimonious):", final_pars["description"], f"{final_pars['cv_rmse']:.4f} dB")
+    candidates_3 = list(three_seed.values())
+    final_best = min(candidates_3, key=lambda r: r["cv_rmse"])
+    final_pars = parsimonious_row(candidates_3)
+    print("\nSelected (best):        ", final_best["description"], f"{final_best['cv_rmse']:.4f} dB", flush=True)
+    print("Selected (parsimonious):", final_pars["description"], f"{final_pars['cv_rmse']:.4f} dB", flush=True)
 
-    ordered = sorted(candidates, key=lambda r: r["cv_rmse"])
+    ordered = sorted(candidates_3, key=lambda r: r["cv_rmse"])
     plots.plot_seed_points([str(i + 1) for i in range(len(ordered))], [r["cv_rmse_per_seed"] for r in ordered],
                            list(range(1, len(ordered) + 1)), "Configuration rank (see mlp_stage_summary.csv)",
                            "Seed stability of every 3-seed MLP configuration", "fig11_mlp_seed_stability")
+    plots.plot_curves([(r["mean_val_curve"], r["min_val_curve"], r["max_val_curve"]) for r in [final_best, final_pars]]
+                      + [(reference["mean_val_curve"], reference["min_val_curve"], reference["max_val_curve"])],
+                      ["Selected best: " + final_best["description"], "Selected parsimonious: " + final_pars["description"],
+                       "Griffin prototype: " + reference["description"]],
+                      "Validation curves of the selected MLPs (mean of 3 seeds, band: min-max)",
+                      "fig11b_selected_mlp_validation_curves", ylim=(2.0, 6.0))
 
-    ### S7 - PCA inputs with the best configuration ###
-    pca_rows = [study.evaluate(final_best["config"], seeds, "S7 PCA inputs", pca_k=k) for k in [5, 4, 3]]
+    ### E - PCA inputs with the best configuration ###
+    pca_rows = [study.evaluate(final_best["config"], seeds, "E PCA inputs", pca_k=k) for k in [5, 4, 3]]
+    with open(os.path.join(fm.VALIDATION_DIR, "pca_ridge_validation.csv")) as fh:
+        ridge_rows = list(csv.reader(fh))[1:]
+    plots.plot_pca_study(["5 inputs"] + [f"{k} PCs" for k in [5, 4, 3]], [float(r[3]) for r in ridge_rows],
+                         [final_best["cv_rmse"]] + [r["cv_rmse"] for r in pca_rows],
+                         [min(final_best["cv_rmse_per_seed"])] + [min(r["cv_rmse_per_seed"]) for r in pca_rows],
+                         [max(final_best["cv_rmse_per_seed"])] + [max(r["cv_rmse_per_seed"]) for r in pca_rows],
+                         [f"{float(r[1]):.1f}% var." for r in ridge_rows], "fig12_pca_inputs")
 
     ### save ###
     with open(os.path.join(fm.VALIDATION_DIR, "mlp_stage_summary.csv"), "w", newline="") as fh:
@@ -199,9 +228,9 @@ def main():
                              " ".join(f"{v:.3f}" for v in r["cv_rmse_per_seed"]), r["selected_epochs"],
                              " ".join(map(str, r["best_epoch_per_seed"])), round(r["train_rmse_at_selected"], 4),
                              round(r["cv_rmse_last_epoch"], 4), round(r["seconds_per_seed"], 1)])
-    # validation curves of the optimizer comparison and of the selected models (for re-plotting)
     curve_rows = []
-    for r in best_rate_rows + [final_best, final_pars]:
+    curve_sets = [r for rows in b_rows_by_candidate.values() for r in rows] + [final_best, final_pars, reference]
+    for r in curve_sets:
         for e, v in enumerate(r["mean_val_curve"]):
             curve_rows.append([r["description"], e + 1, round(float(v), 5), round(float(r["mean_train_curve"][e]), 5)])
     with open(os.path.join(fm.VALIDATION_DIR, "mlp_validation_curves.csv"), "w", newline="") as fh:
@@ -212,14 +241,16 @@ def main():
     def strip(r):
         return {k: v for k, v in r.items() if not k.startswith("mean_") and not k.startswith("min_")
                 and not k.startswith("max_")}
-    selection = {"best": strip(final_best), "parsimonious": strip(final_pars), "reference_griffin": strip(reference),
-                 "chosen_optimizer_stage": strip(min(best_rate_rows, key=lambda r: r["cv_rmse"])),
+    selection = {"best": strip(final_best), "parsimonious": strip(final_pars),
+                 "reference_griffin_prototype": strip(reference),
+                 "stage_A_best": strip(a_best), "stage_A_parsimonious": strip(a_pars),
                  "pca": [strip(r) for r in pca_rows], "seeds": seeds,
                  "epoch_rule": "E* = argmin of the 3-seed mean pooled grouped-CV curve; final refit on all "
-                               "development data for E* epochs (no validation or test monitoring)"}
+                               "development data for E* epochs (no validation or test monitoring)",
+                 "parsimony_rule": "fewest parameters with CV MSE <= 1.10 x lowest CV MSE (3-seed configurations)"}
     with open(os.path.join(fm.VALIDATION_DIR, "selection_mlp.json"), "w") as fh:
         json.dump(selection, fh, indent=2)
-    print("Saved results/validation/selection_mlp.json")
+    print("Saved results/validation/selection_mlp.json", flush=True)
 
 
 if __name__ == "__main__":

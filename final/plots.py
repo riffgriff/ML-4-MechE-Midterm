@@ -182,9 +182,14 @@ def plot_coverage_by_band(labels_variants, coverage, width, title, name):
         ax.set_xticklabels(BAND_LABELS)
         ax.set_xlabel("Frequency band")
         ax.grid(True, axis="y", linestyle="--", alpha=0.6)
-    axes[0].legend(fontsize=8)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
-    save_figure(fig, name)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    os.makedirs(FIGURE_DIR, exist_ok=True)
+    fig.savefig(os.path.join(FIGURE_DIR, name + ".png"), dpi=200)
+    fig.savefig(os.path.join(FIGURE_DIR, name + ".pdf"))
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------- MLP selection
@@ -203,6 +208,43 @@ def plot_curves(curves, labels, title, name, ylim=None):
         ax.set_ylim(*ylim)
     ax.legend()
     ax.grid(True, linestyle="--", alpha=0.6)
+    save_figure(fig, name)
+
+
+def plot_architecture_activation(rows, name):
+    # left: CV RMSE vs number of parameters, one line per activation (error bar = seed min-max)
+    # right: ReLU minus tanh for every architecture (negative = ReLU better)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    colors = {"relu": "#9467bd", "tanh": "#8c564b"}
+    by_act = {}
+    for r in rows:
+        by_act.setdefault(r["config"]["activation"], []).append(r)
+    for act, rs in by_act.items():
+        rs = sorted(rs, key=lambda r: r["n_parameters"])
+        x = [r["n_parameters"] for r in rs]
+        y = [r["cv_rmse"] for r in rs]
+        lo = [r["cv_rmse"] - min(r["cv_rmse_per_seed"]) for r in rs]
+        hi = [max(r["cv_rmse_per_seed"]) - r["cv_rmse"] for r in rs]
+        axes[0].errorbar(x, y, yerr=[lo, hi], fmt="o", capsize=3, color=colors[act], label=act)
+        for r in rs:
+            axes[0].annotate("-".join(map(str, r["config"]["hidden"])), (r["n_parameters"], r["cv_rmse"]),
+                             textcoords="offset points", xytext=(4, 4), fontsize=7, color=colors[act])
+    axes[0].set_xscale("log")
+    axes[0].set_xlabel("Trainable parameters (log scale)")
+    axes[0].set_ylabel("Pooled grouped-CV RMSE (dB)")
+    axes[0].set_title("Architectures (Adam, own learning rate, 3 seeds)")
+    axes[0].legend()
+    axes[0].grid(True, linestyle="--", alpha=0.6)
+    archs = [tuple(r["config"]["hidden"]) for r in by_act.get("relu", [])]
+    tanh_cv = {tuple(r["config"]["hidden"]): r["cv_rmse"] for r in by_act.get("tanh", [])}
+    diffs = [r["cv_rmse"] - tanh_cv[tuple(r["config"]["hidden"])] for r in by_act.get("relu", [])]
+    axes[1].bar(np.arange(len(archs)), diffs, color=["#9467bd" if d < 0 else "#8c564b" for d in diffs])
+    axes[1].set_xticks(np.arange(len(archs)))
+    axes[1].set_xticklabels(["5-" + "-".join(map(str, a)) + "-1" for a in archs], rotation=20)
+    axes[1].axhline(0, color="k", linewidth=0.8)
+    axes[1].set_ylabel("CV RMSE(ReLU) - CV RMSE(tanh) (dB)")
+    axes[1].set_title("Activation comparison (negative = ReLU better)")
+    axes[1].grid(True, axis="y", linestyle="--", alpha=0.6)
     save_figure(fig, name)
 
 
