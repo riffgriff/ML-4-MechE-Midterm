@@ -1,0 +1,22 @@
+Grouped split: {'n_obs': 1503, 'n_configurations': 106, 'n_dev_obs': 1195, 'n_dev_configs': 84, 'n_test_obs': 308, 'n_test_configs': 22, 'fold_sizes': [(954, 241), (962, 233), (954, 241), (955, 240), (955, 240)]}
+SVD/PCA check: cond(X) = 530064.2, cond(Z) = 3.6827, cumulative variance = [ 43.02  65.95  83.79  96.83 100.  ], recon. error k=4 = 0.031723
+Model 1: baseline CV 6.8847 | OLS CV 4.9271 | Ridge CV 4.9256 at lambda = 0.01  (Midterm: 6.8847 / 4.9271 / 4.9256 at 0.01)
+Model 2: min-CV degrees (2, 1, 2, 1, 1) (4.7803 dB, 7 terms) | parsimonious (1, 1, 1, 1, 0) (5.0075 dB, 4 terms)
+  Linear                               p =  6 | OLS CV 4.9271 | Ridge CV 4.9256 (lambda 0.01)
+  Linear + squares                     p = 11 | OLS CV 4.8191 | Ridge CV 4.8124 (lambda 0.01)
+  Linear + interactions                p = 16 | OLS CV 4.3355 | Ridge CV 4.3212 (lambda 0.0177828)
+  Linear + squares + f-interactions    p = 15 | OLS CV 4.3204 | Ridge CV 4.3091 (lambda 0.0177828)
+  Full quadratic                       p = 21 | OLS CV 4.3469 | Ridge CV 4.3283 (lambda 0.0177828)
+Model 3: min-CV 'Linear + squares + f-interactions' (4.3091 dB) | parsimonious 'Linear + squares + f-interactions' (4.3091 dB)
+  cond: Linear, physical units                 p =  6 rank =  6 cond(A) = 5.323e+05  cond(M) = nan
+  cond: Linear, standardized                   p =  6 rank =  6 cond(A) = 3.683e+00  cond(M) = 1.282e+01
+  cond: Linear + squares (Carina, z^k)         p = 11 rank = 11 cond(A) = 1.825e+01  cond(M) = 2.531e+02
+  cond: Full quadratic, physical units         p = 21 rank = 21 cond(A) = 7.069e+11  cond(M) = nan
+  cond: Full quadratic, z products             p = 21 rank = 21 cond(A) = 3.839e+01  cond(M) = nan
+  cond: Full quadratic, columns standardized   p = 21 rank = 21 cond(A) = 2.191e+01  cond(M) = 1.619e+02
+PCA + Ridge: [['5 standardized inputs', 100.0, np.float64(0.01), np.float64(4.9256)], ['5 PCs', np.float64(100.0), np.float64(0.01), np.float64(4.9256)], ['4 PCs', np.float64(96.86), np.float64(0.01), np.float64(5.0372)], ['3 PCs', np.float64(83.94), np.float64(1.0), np.float64(6.862)]] | k=5 vs inputs max diff: 3.694822225952521e-13
+  OOF coverage Bayesian linear, A: sigma2 = RSS/(m-p): 94.0% | by band [87.6 98.5 98.4 86.7]
+  OOF coverage Bayesian linear, B: sigma2 = CV MSE: 94.2% | by band [88.1 98.8 98.4 86.7]
+  OOF coverage Bayesian polynomial + interactions, A: sigma2 = RSS/(m-p): 94.4% | by band [87.3 98.  97.7 96.2]
+  OOF coverage Bayesian polynomial + interactions, B: sigma2 = CV MSE: 94.6% | by band [87.9 98.  97.7 96.2]
+Saved results/validation/selection_regression.json

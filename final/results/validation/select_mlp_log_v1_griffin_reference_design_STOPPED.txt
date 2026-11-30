@@ -1,0 +1,26 @@
+[S1 reference] 5-32-32-1 tanh AdamW lr=0.001 wd=0.0001 bs=128                 params  1281 | CV 2.7226 dB at  534 ep | seeds [2.788 2.723 2.656] | train 1.492 | 34s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh SGD lr=0.01 wd=0.0001 bs=128                    params  1281 | CV 2.9426 dB at 1998 ep | seeds [2.943] | train 2.126 | 24s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh SGD lr=0.03 wd=0.0001 bs=128                    params  1281 | CV 2.7855 dB at 1402 ep | seeds [2.785] | train 1.717 | 26s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh SGD lr=0.1 wd=0.0001 bs=128                     params  1281 | CV 2.6793 dB at  662 ep | seeds [2.679] | train 1.553 | 25s/seed
+[S2 optimizer (3 seeds)] 5-32-32-1 tanh SGD lr=0.1 wd=0.0001 bs=128                     params  1281 | CV 2.7661 dB at  394 ep | seeds [2.768 2.74  2.791] | train 1.796 | 25s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh Adam lr=0.0003 wd=0.0001 bs=128                 params  1281 | CV 2.8891 dB at 1422 ep | seeds [2.889] | train 1.632 | 42s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh Adam lr=0.001 wd=0.0001 bs=128                  params  1281 | CV 2.7745 dB at  517 ep | seeds [2.775] | train 1.540 | 34s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.6235 dB at  204 ep | seeds [2.624] | train 1.528 | 34s/seed
+[S2 optimizer (3 seeds)] 5-32-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.6248 dB at  220 ep | seeds [2.642 2.598 2.634] | train 1.479 | 33s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh AdamW lr=0.0003 wd=0.0001 bs=128                params  1281 | CV 2.8770 dB at 1657 ep | seeds [2.877] | train 1.486 | 35s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh AdamW lr=0.001 wd=0.0001 bs=128                 params  1281 | CV 2.7769 dB at  517 ep | seeds [2.777] | train 1.521 | 35s/seed
+[S2 lr grid (1 seed)] 5-32-32-1 tanh AdamW lr=0.003 wd=0.0001 bs=128                 params  1281 | CV 2.6264 dB at  170 ep | seeds [2.626] | train 1.607 | 34s/seed
+[S2 optimizer (3 seeds)] 5-32-32-1 tanh AdamW lr=0.003 wd=0.0001 bs=128                 params  1281 | CV 2.6271 dB at  220 ep | seeds [2.645 2.595 2.641] | train 1.452 | 34s/seed
+[S3 architecture] 5-8-1 tanh Adam lr=0.003 wd=0.0001 bs=128                      params    57 | CV 2.9119 dB at 1976 ep | seeds [2.999 2.89  2.846] | train 2.299 | 111s/seed
+[S3 architecture] 5-16-1 tanh Adam lr=0.003 wd=0.0001 bs=128                     params   113 | CV 2.9085 dB at 1102 ep | seeds [2.92  2.905 2.9  ] | train 1.973 | 89s/seed
+[S3 architecture] 5-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                     params   225 | CV 2.8656 dB at  692 ep | seeds [2.816 2.904 2.877] | train 1.882 | 23s/seed
+[S3 architecture] 5-16-16-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params   385 | CV 2.6412 dB at  468 ep | seeds [2.706 2.637 2.581] | train 1.410 | 28s/seed
+[S3 architecture] 5-32-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.6248 dB at  220 ep | seeds [2.642 2.598 2.634] | train 1.479 | 33s/seed
+[S4 activation] 5-32-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.6248 dB at  220 ep | seeds [2.642 2.598 2.634] | train 1.479 | 33s/seed
+[S4 activation] 5-32-32-1 relu Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.9393 dB at  232 ep | seeds [2.842 2.986 2.99 ] | train 1.315 | 24s/seed
+[S4 activation] 5-16-16-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params   385 | CV 2.6412 dB at  468 ep | seeds [2.706 2.637 2.581] | train 1.410 | 28s/seed
+[S4 activation] 5-16-16-1 relu Adam lr=0.003 wd=0.0001 bs=128                  params   385 | CV 2.9680 dB at  240 ep | seeds [2.847 2.999 3.058] | train 1.687 | 26s/seed
+[S5 weight decay] 5-32-32-1 tanh Adam lr=0.003 wd=0 bs=128                       params  1281 | CV 2.6273 dB at  220 ep | seeds [2.646 2.595 2.642] | train 1.451 | 32s/seed
+[S5 weight decay] 5-32-32-1 tanh Adam lr=0.003 wd=0.0001 bs=128                  params  1281 | CV 2.6248 dB at  220 ep | seeds [2.642 2.598 2.634] | train 1.479 | 33s/seed
+[S5 weight decay] 5-32-32-1 tanh Adam lr=0.003 wd=0.001 bs=128                   params  1281 | CV 2.6525 dB at  220 ep | seeds [2.689 2.65  2.619] | train 1.691 | 32s/seed
+[S5 weight decay] 5-32-32-1 tanh Adam lr=0.003 wd=0.01 bs=128                    params  1281 | CV 2.9856 dB at 1994 ep | seeds [3.007 2.901 3.048] | train 2.546 | 33s/seed

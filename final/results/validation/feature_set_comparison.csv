@@ -1,0 +1,6 @@
+feature_set,n_coefficients,cv_rmse_ols_dB,selected_lambda,cv_rmse_ridge_dB
+Linear,6,4.9271,0.01,4.9256
+Linear + squares,11,4.8191,0.01,4.8124
+Linear + interactions,16,4.3355,0.01778279410038923,4.3212
+Linear + squares + f-interactions,15,4.3204,0.01778279410038923,4.3091
+Full quadratic,21,4.3469,0.01778279410038923,4.3283
