@@ -1,0 +1,9 @@
+model,n_parameters,train_rmse_dB,cv_rmse_dB,test_rmse_dB,test_mae_dB,test_rmse_per_seed_dB,settings
+Training mean,1,6.8545,6.8847,7.0588,5.7567,,mean of b_dev
+OLS (linear),6,4.8519,4.9271,4.6078,3.7003,,lambda = 0
+Ridge (linear),6,4.8528,4.9256,4.603,3.6956,,lambda = 0.01
+Additive polynomial,8,4.711,4.7803,4.4344,3.4756,,"degrees (f, alpha, c, U, delta) = (2, 1, 2, 1, 1), OLS"
+Additive polynomial (parsimonious),5,4.9584,5.0075,4.9332,3.9822,,"degrees (f, alpha, c, U, delta) = (1, 1, 1, 1, 0), OLS"
+Polynomial + interactions,15,4.1638,4.3091,4.3323,3.4208,,"Linear + squares + f-interactions, lambda = 0.0177828"
+MLP,1281,1.5971,2.5116,2.423,1.7824,2.328 2.528 2.413,"5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128, 131 epochs"
+MLP (parsimonious),129,1.8029,2.5744,2.4462,1.8155,2.794 2.105 2.439,"5-8-8-1 tanh Adam lr=0.01 wd=0.001 bs=32, 490 epochs"

@@ -1,0 +1,20 @@
+(Console output of the single run of `python -m final.evaluate_test`, 30-Nov-2026, commit freeze-before-test 32d3fdf + evaluate step. Copied from the terminal because the tee redirection could not create the file before results/test/ existed.)
+Frozen protocol written.
+Development out-of-fold band analysis saved (no test data used).
+Now refitting on development data and predicting the test set once.
+Training mean                              p =     1 | train 6.8545 | CV 6.8847 | test 7.0588 | MAE 5.7567
+OLS (linear)                               p =     6 | train 4.8519 | CV 4.9271 | test 4.6078 | MAE 3.7003
+Ridge (linear)                             p =     6 | train 4.8528 | CV 4.9256 | test 4.6030 | MAE 3.6956
+Additive polynomial                        p =     8 | train 4.7110 | CV 4.7803 | test 4.4344 | MAE 3.4756
+Additive polynomial (parsimonious)         p =     5 | train 4.9584 | CV 5.0075 | test 4.9332 | MAE 3.9822
+Polynomial + interactions                  p =    15 | train 4.1638 | CV 4.3091 | test 4.3323 | MAE 3.4208
+MLP                                        p =  1281 | train 1.5971 | CV 2.5116 | test 2.4230 | MAE 1.7824 2.328 2.528 2.413
+MLP (parsimonious)                         p =   129 | train 1.8029 | CV 2.5744 | test 2.4462 | MAE 1.8155 2.794 2.105 2.439
+Bayesian linear, A: sigma2 = RSS/(m-p): sigma = 4.865 dB | prediction-interval coverage 96.1% (by band [ 89.5 100.  100.   90.9]) | mean-interval coverage 9.7%
+Bayesian linear, B: sigma2 = CV MSE: sigma = 4.926 dB | prediction-interval coverage 96.1% (by band [ 89.5 100.  100.   90.9]) | mean-interval coverage 9.7%
+Bayesian polynomial + interactions, A: sigma2 = RSS/(m-p): sigma = 4.190 dB | prediction-interval coverage 95.5% (by band [ 89.5 100.   98.8  87.9]) | mean-interval coverage 14.9%
+Bayesian polynomial + interactions, B: sigma2 = CV MSE: sigma = 4.309 dB | prediction-interval coverage 95.8% (by band [ 90.7 100.   98.8  87.9]) | mean-interval coverage 15.3%
+Midterm check Training mean: test RMSE 7.0588 (Midterm 7.0588)
+Midterm check OLS (linear): test RMSE 4.6078 (Midterm 4.6078)
+Midterm check Ridge (linear): test RMSE 4.6030 (Midterm 4.6030)
+Saved results/test/ and the test figures.

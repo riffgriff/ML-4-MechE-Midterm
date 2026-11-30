@@ -310,7 +310,7 @@ def plot_band_rmse(model_names, band_rmse, name, colors):
 
 
 def plot_residuals_vs_frequency(model_names, freq, residual_list, name, colors,
-                                title="Test residuals against frequency (positive = over-prediction)"):
+                                title="Test residuals against frequency, 22 test configurations"):
     n = len(model_names)
     ncols = 2
     nrows = int(np.ceil(n / ncols))
@@ -331,7 +331,7 @@ def plot_residuals_vs_frequency(model_names, freq, residual_list, name, colors,
     for ax in axes[-ncols:]:
         ax.set_xlabel("Frequency (Hz, log scale)")
     for ax in axes[::ncols]:
-        ax.set_ylabel("Residual = predicted - measured (dB)")
+        ax.set_ylabel("Residual (dB)")
     axes[0].legend(loc="lower left", fontsize=8)
     fig.suptitle(title + "\nresidual = predicted - measured; positive = over-prediction")
     save_figure(fig, name)
