@@ -209,6 +209,9 @@ def main():
                 idx = np.concatenate([cfg_index[c] for c in pick])
                 if k is not None:
                     idx = idx[band_t[idx] == k]
+                if len(idx) == 0:
+                    # few configurations reach the highest band; a resample may contain none
+                    continue
                 diffs.append(rmse(models[n]["pred_test"][idx] - bt[idx]) - rmse(models[ref]["pred_test"][idx] - bt[idx]))
             sel = np.ones(len(bt), bool) if k is None else band_t == k
             observed = rmse(models[n]["pred_test"][sel] - bt[sel]) - rmse(models[ref]["pred_test"][sel] - bt[sel])
@@ -308,7 +311,7 @@ def main():
         ax.scatter(freq_t[inside], (mid - bt)[inside], s=8, color="#1f77b4", label="measurement inside 95% PI")
         ax.scatter(freq_t[~inside], (mid - bt)[~inside], s=14, color="#d62728", label="measurement outside")
         ax.axhline(0, color="k", linewidth=0.8)
-        ax.set_xscale("log")
+        plots.format_frequency_axis(ax)
         ax.set_xlabel("Frequency (Hz, log scale)")
         ax.set_title(key[0] + f" ({100 * inside.mean():.1f}% inside)")
         plots.add_band_edges(ax)

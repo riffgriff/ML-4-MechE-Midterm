@@ -9,6 +9,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")            # draw to files, no window needed
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 
 from final.main import FIGURE_DIR, FREQUENCY_BANDS, BAND_LABELS
@@ -38,6 +39,15 @@ def save_figure(fig, name):
     plt.close(fig)
 
 
+def format_frequency_axis(ax):
+    # log-scale frequency axis with readable ticks (no overlapping minor labels)
+    ax.set_xscale("log")
+    ticks = [200, 500, 1000, 2000, 5000, 10000, 20000]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(["200", "500", "1k", "2k", "5k", "10k", "20k"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+
+
 def add_band_edges(ax):
     # vertical dashed lines at the frequency-band edges
     for lo, hi in FREQUENCY_BANDS[1:]:
@@ -50,7 +60,7 @@ def plot_development_spectra(freq, spl, groups, velocity, chord, name):
     # left: every development measurement; right: four example configurations
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     sc = axes[0].scatter(freq, spl, c=velocity, s=8, cmap="viridis", alpha=0.7)
-    axes[0].set_xscale("log")
+    format_frequency_axis(axes[0])
     axes[0].set_xlabel("Frequency (Hz, log scale)")
     axes[0].set_ylabel("Scaled sound pressure level (dB)")
     axes[0].set_title("Development data (84 configurations)")
@@ -63,7 +73,7 @@ def plot_development_spectra(freq, spl, groups, velocity, chord, name):
         order = np.argsort(freq[sel])
         axes[1].plot(freq[sel][order], spl[sel][order], "o-", markersize=3,
                      label=f"config {g}: U = {velocity[sel][0]:.1f} m/s, c = {chord[sel][0]:.3f} m")
-    axes[1].set_xscale("log")
+    format_frequency_axis(axes[1])
     axes[1].set_xlabel("Frequency (Hz, log scale)")
     axes[1].set_ylabel("Scaled sound pressure level (dB)")
     axes[1].set_title("Spectra of four development configurations")
@@ -311,7 +321,7 @@ def plot_residuals_vs_frequency(model_names, freq, residual_list, name, colors):
         means = [r[freq == f].mean() for f in unique_f]
         ax.plot(unique_f, means, "k-", linewidth=1.5, label="mean residual per frequency")
         ax.axhline(0, color="r", linestyle="--", linewidth=1)
-        ax.set_xscale("log")
+        format_frequency_axis(ax)
         ax.set_title(model)
         add_band_edges(ax)
         ax.grid(True, linestyle="--", alpha=0.5)
@@ -366,7 +376,7 @@ def plot_config_spectra(config_titles, freq_list, measured_list, model_names, pr
         ax.plot(f, measured_list[c][order], "ko-", markersize=4, linewidth=1.5, label="Measured")
         for m, model in enumerate(model_names):
             ax.plot(f, pred_lists[m][c][order], "-", color=colors[m], linewidth=1.3, label=model)
-        ax.set_xscale("log")
+        format_frequency_axis(ax)
         ax.set_xlabel("Frequency (Hz, log scale)")
         ax.set_ylabel("SPL (dB)")
         ax.set_title(config_titles[c], fontsize=10)
