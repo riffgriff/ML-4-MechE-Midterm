@@ -111,6 +111,8 @@ def run_model2_additive_search(X_rows, b_flat, folds, ols_cv):
                         cv_rmse = models.cv_rmse_poly(X_rows, b_flat, degrees, folds)
                         results.append((cv_rmse, degrees, sum(degrees)))
 
+    # (key=lambda r: r[0] means "compare the rows by their first element", the CV RMSE;
+    #  key=lambda r: (r[2], r[0]) below compares by number of terms first, then CV RMSE)
     results.sort(key=lambda r: r[0]) # sort by CV RMSE (lowest on top)
 
     # best by CV error
