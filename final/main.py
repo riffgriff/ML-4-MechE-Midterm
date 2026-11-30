@@ -608,11 +608,13 @@ def cv_curve_mlp(config, X, b_flat, folds, seed, input_transform=None):
     # The pooled validation MSE in dB^2 is accumulated epoch by epoch over the 5 folds,
     # so we obtain one validation curve for the whole development set.
     # input_transform(X_train, X_val) -> (X_train', X_val') is used by the PCA study.
+    # Note: one fold trains on about 955 observations (8 mini-batches of 128 per epoch);
+    # the final refit on 1195 observations has 10 mini-batches per epoch, so E* epochs
+    # correspond to about 25% more weight updates in the final model.
     max_epochs = config["max_epochs"]
     sse_per_epoch = np.zeros(max_epochs)
     train_sse_per_epoch = np.zeros(max_epochs)
     n_val_total, n_train_total = 0, 0
-    oof_pred = np.zeros(len(b_flat))   # out-of-fold predictions at the fold's best epoch
     t0 = time.time()
     for fold_number, (train_idx, val_idx) in enumerate(folds):
         X_tr, X_va = X[:, train_idx], X[:, val_idx]
@@ -633,12 +635,10 @@ def cv_curve_mlp(config, X, b_flat, folds, seed, input_transform=None):
         train_sse_per_epoch += np.array(hist["train_loss"]) * b_std**2 * len(train_idx)
         n_val_total += len(val_idx)
         n_train_total += len(train_idx)
-        oof_pred[val_idx] = mlp_predict_dB(model, Z_va, b_mean, b_std)
     return {"val_rmse_curve": np.sqrt(sse_per_epoch / n_val_total),
             "train_rmse_curve": np.sqrt(train_sse_per_epoch / n_train_total),
             "n_parameters": count_parameters(model),
-            "seconds": time.time() - t0,
-            "oof_pred": oof_pred}
+            "seconds": time.time() - t0}
 
 
 def train_final_mlp(config, X_dev, b_dev, X_eval, n_epochs, seed, input_transform=None):

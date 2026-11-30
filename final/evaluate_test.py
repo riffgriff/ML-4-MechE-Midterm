@@ -34,6 +34,51 @@ def rmse(r):
     return float(np.sqrt(np.mean(r ** 2)))
 
 
+def development_oof_analysis(X_full, b_flat, folds, groups, sel_mlp):
+    # Development-only complement to the test analysis (uses the 84 development
+    # configurations, NOT the test set): out-of-fold predictions of every frozen model.
+    # Regression models come from select_regression.py; the frozen MLPs are retrained
+    # in every fold for their selected number of epochs (seed 8813). E* was chosen on
+    # these same folds, so these MLP numbers are slightly optimistic.
+    with open(os.path.join(fm.VALIDATION_DIR, "oof_predictions_regression.csv")) as fh:
+        rows = list(csv.reader(fh))
+    header, data = rows[0], rows[1:]
+    row_idx = np.array([int(r[0]) for r in data])
+    freq = np.array([float(r[2]) for r in data])
+    measured = np.array([float(r[3]) for r in data])
+    preds = {header[k].replace(" (dB)", ""): np.array([float(r[k]) for r in data]) for k in range(4, len(header))}
+    position = {i: j for j, i in enumerate(row_idx)}
+    # the regression CSV and the folds must describe the same development observations
+    assert set(row_idx) == set(np.concatenate([v for _, v in folds])), "OOF rows and folds differ"
+    for name, key in [("MLP", "best"), ("MLP (parsimonious)", "parsimonious")]:
+        sel = sel_mlp[key]
+        if key == "parsimonious" and sel["description"] == sel_mlp["best"]["description"]:
+            continue
+        pred = np.zeros(len(row_idx))
+        for train_idx, val_idx in folds:
+            _, _, p_val = fm.train_final_mlp(sel["config"], X_full[:, train_idx], b_flat[train_idx],
+                                             X_full[:, val_idx], sel["selected_epochs"], sel_mlp["seeds"][0])
+            pred[[position[i] for i in val_idx]] = p_val
+        preds[name] = pred
+    band = fm.band_of_frequency(freq)
+    out = []
+    for name, p in preds.items():
+        r = p - measured
+        for k, label in enumerate(fm.BAND_LABELS):
+            sel = band == k
+            out.append([name, label, int(sel.sum()), len(set(groups[row_idx[sel]])), round(rmse(r[sel]), 4),
+                        round(float(np.mean(r[sel])), 4), round(float(np.std(r[sel], ddof=1)), 4)])
+    write_csv(os.path.join(fm.VALIDATION_DIR, "oof_band_errors_all_models.csv"),
+              ["model", "band", "n_obs", "n_configurations", "rmse_dB", "mean_residual_dB", "residual_std_dB"], out)
+    fig_models = [n for n in ["Ridge (linear)", "Additive polynomial", "Polynomial + interactions", "MLP",
+                              "MLP (parsimonious)"] if n in preds]
+    plots.plot_residuals_vs_frequency(fig_models, freq, [preds[n] - measured for n in fig_models],
+                                      "fig04a_residuals_vs_frequency_development_oof",
+                                      [plots.MODEL_COLORS[n] for n in fig_models],
+                                      title="Out-of-fold residuals against frequency, 84 development configurations")
+    print("Development out-of-fold band analysis saved (no test data used).")
+
+
 def main():
     torch.set_num_threads(4)
     os.makedirs(fm.TEST_DIR, exist_ok=True)
@@ -63,7 +108,9 @@ def main():
               "bands_Hz": fm.FREQUENCY_BANDS}
     with open(os.path.join(fm.TEST_DIR, "FROZEN_PROTOCOL.json"), "w") as fh:
         json.dump(frozen, fh, indent=2)
-    print("Frozen protocol written. Now refitting on development data and predicting the test set once.")
+    print("Frozen protocol written.")
+    development_oof_analysis(X_full, b_flat, folds, groups, sel_mlp)
+    print("Now refitting on development data and predicting the test set once.")
 
     Xd_rows, Xt_rows = X_rows[dev_idx], X_rows[test_idx]
     Xd, Xt = X_full[:, dev_idx], X_full[:, test_idx]
