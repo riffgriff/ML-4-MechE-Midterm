@@ -54,10 +54,16 @@ python3 -m venv .venv
 Use `python -m final.<script>` from the repository root. `python final/<script>.py` fails
 because of the package imports.
 
-Seeds 8813, 42 and 2026 are fixed in `data_and_split.py`. Finished MLP cross-validation runs
-are cached in `results/validation/mlp_cv_runs_cache.json`; delete that file to recompute
-everything from scratch.
+Seeds 8813, 42 and 2026 are fixed in `data_and_split.py`. All finished MLP cross-validation runs
+(155 configuration x seed runs, 5 folds each) are included in
+`results/validation/mlp_cv_runs_cache.json`, so `select_mlp` rebuilds every table and figure in seconds
+without training. Delete that file to recompute everything from scratch (about one hour on a laptop CPU).
 
-The original versions of the teammates' code are kept in git as the tags
-`original-griffin-mlp` and `original-carina-poly`. The first, unsimplified version of this
-study is the branch `final-study`.
+## Original code of the teammates
+
+`original/main_original.py` is an unmodified copy of `final/main.py` from `main` (commit `0b7a984`):
+Griffin's MLP prototype and Carina's additive-polynomial search. It is kept for reference only and is
+not imported by the study. Their functions are reused verbatim in `data_and_split.py` and `models.py`;
+the only logic change is in `train_MLP`, which now monitors a validation set (never the test set),
+lets the optimizer be chosen and returns the loss curves. Two unused helpers (`train_test_split`,
+`make_group_folds`) are not used by the study and remain in the archived copy.

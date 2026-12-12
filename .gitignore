@@ -1,4 +1,4 @@
 __pycache__/
 *.pyc
 .DS_Store
-final/results/validation/mlp_cv_runs_cache.json
+.venv/
