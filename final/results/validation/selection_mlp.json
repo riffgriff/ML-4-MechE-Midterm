@@ -1,0 +1,291 @@
+{
+  "best": {
+    "stage": "D batch size (best)",
+    "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128",
+    "config": {
+      "optimizer": "Adam",
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "max_epochs": 2000,
+      "hidden": [
+        32,
+        32
+      ],
+      "activation": "tanh",
+      "learn_rate": 0.01
+    },
+    "pca_k": null,
+    "n_seeds": 3,
+    "n_parameters": 1281,
+    "cv_rmse": 2.5115866666666666,
+    "selected_epochs": 131,
+    "cv_rmse_per_seed": [
+      2.41453,
+      2.56044,
+      2.55979
+    ],
+    "seed_std": 0.08405416725739015,
+    "best_epoch_per_seed": [
+      162,
+      928,
+      169
+    ],
+    "train_rmse_at_selected": 1.5567499999999999,
+    "cv_rmse_last_epoch": 2.73739,
+    "seconds_per_seed": 30.633805990219116
+  },
+  "parsimonious": {
+    "stage": "D batch size (parsimonious)",
+    "description": "5-8-8-1 tanh Adam lr=0.01 wd=0.001 bs=32",
+    "config": {
+      "optimizer": "Adam",
+      "weight_decay": 0.001,
+      "batch_size": 32,
+      "max_epochs": 2000,
+      "hidden": [
+        8,
+        8
+      ],
+      "activation": "tanh",
+      "learn_rate": 0.01
+    },
+    "pca_k": null,
+    "n_seeds": 3,
+    "n_parameters": 129,
+    "cv_rmse": 2.5743733333333334,
+    "selected_epochs": 490,
+    "cv_rmse_per_seed": [
+      2.59803,
+      2.59859,
+      2.5265
+    ],
+    "seed_std": 0.041460468320236574,
+    "best_epoch_per_seed": [
+      225,
+      1371,
+      612
+    ],
+    "train_rmse_at_selected": 1.6727933333333336,
+    "cv_rmse_last_epoch": 2.7221933333333332,
+    "seconds_per_seed": 80.49059096972148
+  },
+  "reference_griffin_prototype": {
+    "stage": "Ref Griffin prototype",
+    "description": "5-32-32-1 tanh AdamW lr=0.001 wd=0.0001 bs=128",
+    "config": {
+      "hidden": [
+        32,
+        32
+      ],
+      "activation": "tanh",
+      "optimizer": "AdamW",
+      "learn_rate": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 128,
+      "max_epochs": 2000
+    },
+    "pca_k": null,
+    "n_seeds": 3,
+    "n_parameters": 1281,
+    "cv_rmse": 2.722633333333333,
+    "selected_epochs": 534,
+    "cv_rmse_per_seed": [
+      2.78849,
+      2.72323,
+      2.65618
+    ],
+    "seed_std": 0.06615701802026243,
+    "best_epoch_per_seed": [
+      517,
+      570,
+      513
+    ],
+    "train_rmse_at_selected": 1.4923866666666668,
+    "cv_rmse_last_epoch": 3.0568233333333334,
+    "seconds_per_seed": 33.91929507255554
+  },
+  "stage_A_best": {
+    "stage": "A arch x activation (3 seeds)",
+    "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.0001 bs=128",
+    "config": {
+      "optimizer": "Adam",
+      "weight_decay": 0.0001,
+      "batch_size": 128,
+      "max_epochs": 2000,
+      "hidden": [
+        32,
+        32
+      ],
+      "activation": "tanh",
+      "learn_rate": 0.01
+    },
+    "pca_k": null,
+    "n_seeds": 3,
+    "n_parameters": 1281,
+    "cv_rmse": 2.580356666666667,
+    "selected_epochs": 80,
+    "cv_rmse_per_seed": [
+      2.51392,
+      2.64279,
+      2.58436
+    ],
+    "seed_std": 0.06452820494429809,
+    "best_epoch_per_seed": [
+      93,
+      93,
+      299
+    ],
+    "train_rmse_at_selected": 1.5066133333333334,
+    "cv_rmse_last_epoch": 2.876163333333334,
+    "seconds_per_seed": 30.613260348637898
+  },
+  "stage_A_parsimonious": {
+    "stage": "A arch x activation (3 seeds)",
+    "description": "5-8-8-1 tanh Adam lr=0.01 wd=0.0001 bs=128",
+    "config": {
+      "optimizer": "Adam",
+      "weight_decay": 0.0001,
+      "batch_size": 128,
+      "max_epochs": 2000,
+      "hidden": [
+        8,
+        8
+      ],
+      "activation": "tanh",
+      "learn_rate": 0.01
+    },
+    "pca_k": null,
+    "n_seeds": 3,
+    "n_parameters": 129,
+    "cv_rmse": 2.6632433333333334,
+    "selected_epochs": 208,
+    "cv_rmse_per_seed": [
+      2.591,
+      2.78624,
+      2.61249
+    ],
+    "seed_std": 0.10705881576653689,
+    "best_epoch_per_seed": [
+      169,
+      292,
+      155
+    ],
+    "train_rmse_at_selected": 1.7788366666666666,
+    "cv_rmse_last_epoch": 2.90453,
+    "seconds_per_seed": 25.140631357828777
+  },
+  "pca": [
+    {
+      "stage": "E PCA inputs",
+      "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128 | PCA k=5",
+      "config": {
+        "optimizer": "Adam",
+        "weight_decay": 0.001,
+        "batch_size": 128,
+        "max_epochs": 2000,
+        "hidden": [
+          32,
+          32
+        ],
+        "activation": "tanh",
+        "learn_rate": 0.01
+      },
+      "pca_k": 5,
+      "n_seeds": 3,
+      "n_parameters": 1281,
+      "cv_rmse": 2.4579066666666667,
+      "selected_epochs": 1289,
+      "cv_rmse_per_seed": [
+        2.575,
+        2.37652,
+        2.4222
+      ],
+      "seed_std": 0.10394615016119324,
+      "best_epoch_per_seed": [
+        1495,
+        1312,
+        728
+      ],
+      "train_rmse_at_selected": 1.2562766666666667,
+      "cv_rmse_last_epoch": 2.5479000000000003,
+      "seconds_per_seed": 30.862674713134766
+    },
+    {
+      "stage": "E PCA inputs",
+      "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128 | PCA k=4",
+      "config": {
+        "optimizer": "Adam",
+        "weight_decay": 0.001,
+        "batch_size": 128,
+        "max_epochs": 2000,
+        "hidden": [
+          32,
+          32
+        ],
+        "activation": "tanh",
+        "learn_rate": 0.01
+      },
+      "pca_k": 4,
+      "n_seeds": 3,
+      "n_parameters": 1249,
+      "cv_rmse": 2.76793,
+      "selected_epochs": 156,
+      "cv_rmse_per_seed": [
+        2.71963,
+        2.81026,
+        2.7739
+      ],
+      "seed_std": 0.04560898924554236,
+      "best_epoch_per_seed": [
+        190,
+        97,
+        478
+      ],
+      "train_rmse_at_selected": 1.6107133333333332,
+      "cv_rmse_last_epoch": 2.871143333333333,
+      "seconds_per_seed": 31.191099246342976
+    },
+    {
+      "stage": "E PCA inputs",
+      "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128 | PCA k=3",
+      "config": {
+        "optimizer": "Adam",
+        "weight_decay": 0.001,
+        "batch_size": 128,
+        "max_epochs": 2000,
+        "hidden": [
+          32,
+          32
+        ],
+        "activation": "tanh",
+        "learn_rate": 0.01
+      },
+      "pca_k": 3,
+      "n_seeds": 3,
+      "n_parameters": 1217,
+      "cv_rmse": 6.19942,
+      "selected_epochs": 19,
+      "cv_rmse_per_seed": [
+        6.18814,
+        6.16531,
+        6.24481
+      ],
+      "seed_std": 0.04093276560409786,
+      "best_epoch_per_seed": [
+        14,
+        44,
+        25
+      ],
+      "train_rmse_at_selected": 5.696093333333334,
+      "cv_rmse_last_epoch": 8.4026,
+      "seconds_per_seed": 31.00054732958476
+    }
+  ],
+  "seeds": [
+    8813,
+    42,
+    2026
+  ],
+  "epoch_rule": "E* = argmin of the 3-seed mean pooled grouped-CV curve; final refit on all development data for E* epochs (no validation or test monitoring)",
+  "parsimony_rule": "fewest parameters with CV MSE <= 1.10 x lowest CV MSE (3-seed configurations)"
+}
