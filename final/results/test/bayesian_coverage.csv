@@ -1,0 +1,5 @@
+model,sigma2_variant,sigma2_dB2,prediction_interval_coverage_percent,mean_interval_coverage_percent,prediction_interval_width_dB,mean_interval_width_dB,coverage_< 1 kHz,coverage_1-3 kHz,coverage_3-8 kHz,coverage_>= 8 kHz,width_< 1 kHz_dB,width_1-3 kHz_dB,width_3-8 kHz_dB,width_>= 8 kHz_dB
+Bayesian linear,A: sigma2 = RSS/(m-p),23.669,96.1,9.74,19.123,1.327,89.53,100.0,100.0,90.91,19.119,19.115,19.117,19.174
+Bayesian linear,B: sigma2 = CV MSE,24.261,96.1,9.74,19.361,1.344,89.53,100.0,100.0,90.91,19.357,19.353,19.354,19.413
+Bayesian polynomial + interactions,A: sigma2 = RSS/(m-p),17.558,95.45,14.94,16.547,1.779,89.53,100.0,98.78,87.88,16.526,16.501,16.538,16.776
+Bayesian polynomial + interactions,B: sigma2 = CV MSE,18.568,95.78,15.26,17.017,1.829,90.7,100.0,98.78,87.88,16.995,16.97,17.008,17.252

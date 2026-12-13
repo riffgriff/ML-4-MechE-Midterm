@@ -1,0 +1,11 @@
+added_interaction,cv_rmse_ols_dB,cv_rmse_reduction_dB
+f*alpha,4.8124,0.0067
+f*c,4.6147,0.2044
+f*U,4.826,-0.0069
+f*delta,4.6029,0.2162
+alpha*c,4.7146,0.1045
+alpha*U,4.8773,-0.0582
+alpha*delta,4.829,-0.0099
+c*U,4.8399,-0.0208
+c*delta,4.8561,-0.0371
+U*delta,4.8379,-0.0188

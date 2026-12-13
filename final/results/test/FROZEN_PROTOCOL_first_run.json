@@ -1,0 +1,382 @@
+{
+  "frozen_at": "2026-11-30T16:33:03",
+  "git_commit": "32d3fdff33875635bdf5f974756e4b71274349ff",
+  "split": {
+    "n_obs": 1503,
+    "n_configurations": 106,
+    "n_dev_obs": 1195,
+    "n_dev_configs": 84,
+    "n_test_obs": 308,
+    "n_test_configs": 22,
+    "fold_sizes": [
+      [
+        954,
+        241
+      ],
+      [
+        962,
+        233
+      ],
+      [
+        954,
+        241
+      ],
+      [
+        955,
+        240
+      ],
+      [
+        955,
+        240
+      ]
+    ]
+  },
+  "regression_selection": {
+    "split": {
+      "n_obs": 1503,
+      "n_configurations": 106,
+      "n_dev_obs": 1195,
+      "n_dev_configs": 84,
+      "n_test_obs": 308,
+      "n_test_configs": 22,
+      "fold_sizes": [
+        [
+          954,
+          241
+        ],
+        [
+          962,
+          233
+        ],
+        [
+          954,
+          241
+        ],
+        [
+          955,
+          240
+        ],
+        [
+          955,
+          240
+        ]
+      ]
+    },
+    "baseline_cv_rmse": 6.884699370970258,
+    "model1_linear": {
+      "ols_cv_rmse": 4.927139816730795,
+      "ridge_lambda": 0.01,
+      "ridge_cv_rmse": 4.925572009236711
+    },
+    "model2_additive": {
+      "best_degrees": [
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      "best_cv_rmse": 4.780322798988651,
+      "parsimonious_degrees": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "parsimonious_cv_rmse": 5.007534613963042,
+      "rule": "parsimony: fewest terms with CV MSE <= 1.10 x minimum CV MSE (Ch.3 GE Step 9)"
+    },
+    "model3_interactions": {
+      "feature_sets": {
+        "Linear": {
+          "squares": [],
+          "pairs": [],
+          "p": 6,
+          "cv_ols": 4.927139816730787,
+          "lambda": 0.01,
+          "cv_ridge": 4.925572009236715
+        },
+        "Linear + squares": {
+          "squares": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "pairs": [],
+          "p": 11,
+          "cv_ols": 4.819068490919074,
+          "lambda": 0.01,
+          "cv_ridge": 4.812422010201111
+        },
+        "Linear + interactions": {
+          "squares": [],
+          "pairs": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "p": 16,
+          "cv_ols": 4.335511727870188,
+          "lambda": 0.01778279410038923,
+          "cv_ridge": 4.3211686001212835
+        },
+        "Linear + squares + f-interactions": {
+          "squares": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "pairs": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "p": 15,
+          "cv_ols": 4.320431942851017,
+          "lambda": 0.01778279410038923,
+          "cv_ridge": 4.309100221247606
+        },
+        "Full quadratic": {
+          "squares": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "pairs": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "p": 21,
+          "cv_ols": 4.346854485886319,
+          "lambda": 0.01778279410038923,
+          "cv_ridge": 4.328341353479253
+        }
+      },
+      "best": "Linear + squares + f-interactions",
+      "parsimonious": "Linear + squares + f-interactions",
+      "rule": "lambda by grouped CV (lambda = 0 allowed); same parsimony rule"
+    },
+    "pca_ridge": {
+      "5": {
+        "lambda": 0.01,
+        "cv": 4.925572009236711,
+        "retained_percent": 100.0
+      },
+      "max_abs_difference_k5_vs_inputs_dB": 3.694822225952521e-13,
+      "4": {
+        "lambda": 0.01,
+        "cv": 5.037170210422671,
+        "retained_percent": 96.86014873830162
+      },
+      "3": {
+        "lambda": 1.0,
+        "cv": 6.862027958524583,
+        "retained_percent": 83.94331581703962
+      }
+    },
+    "bayesian": {
+      "models": [
+        "Bayesian linear (Ridge lambda)",
+        "Bayesian Linear + squares + f-interactions (its lambda)"
+      ],
+      "variants": [
+        "A: sigma2 = RSS/(m-p) of the development fit",
+        "B: sigma2 = pooled grouped-CV MSE of the model"
+      ],
+      "lambda_conversion": "lambda_RSS = m_train * lambda_Midterm",
+      "interval": "mean +/- 1.96 sqrt(sigma2 + a^T S_N a)"
+    }
+  },
+  "mlp_selection": {
+    "best": {
+      "stage": "D batch size (best)",
+      "description": "5-32-32-1 tanh Adam lr=0.01 wd=0.001 bs=128",
+      "config": {
+        "optimizer": "Adam",
+        "weight_decay": 0.001,
+        "batch_size": 128,
+        "max_epochs": 2000,
+        "hidden": [
+          32,
+          32
+        ],
+        "activation": "tanh",
+        "learn_rate": 0.01
+      },
+      "pca_k": null,
+      "n_seeds": 3,
+      "n_parameters": 1281,
+      "cv_rmse": 2.5115866666666666,
+      "selected_epochs": 131,
+      "cv_rmse_per_seed": [
+        2.41453,
+        2.56044,
+        2.55979
+      ],
+      "seed_std": 0.08405416725739015,
+      "best_epoch_per_seed": [
+        162,
+        928,
+        169
+      ],
+      "train_rmse_at_selected": 1.5567499999999999,
+      "cv_rmse_last_epoch": 2.73739,
+      "seconds_per_seed": 30.633805990219116
+    },
+    "parsimonious": {
+      "stage": "D batch size (parsimonious)",
+      "description": "5-8-8-1 tanh Adam lr=0.01 wd=0.001 bs=32",
+      "config": {
+        "optimizer": "Adam",
+        "weight_decay": 0.001,
+        "batch_size": 32,
+        "max_epochs": 2000,
+        "hidden": [
+          8,
+          8
+        ],
+        "activation": "tanh",
+        "learn_rate": 0.01
+      },
+      "pca_k": null,
+      "n_seeds": 3,
+      "n_parameters": 129,
+      "cv_rmse": 2.5743733333333334,
+      "selected_epochs": 490,
+      "cv_rmse_per_seed": [
+        2.59803,
+        2.59859,
+        2.5265
+      ],
+      "seed_std": 0.041460468320236574,
+      "best_epoch_per_seed": [
+        225,
+        1371,
+        612
+      ],
+      "train_rmse_at_selected": 1.6727933333333336,
+      "cv_rmse_last_epoch": 2.7221933333333332,
+      "seconds_per_seed": 80.49059096972148
+    },
+    "seeds": [
+      8813,
+      42,
+      2026
+    ],
+    "epoch_rule": "E* = argmin of the 3-seed mean pooled grouped-CV curve; final refit on all development data for E* epochs (no validation or test monitoring)"
+  },
+  "mlp_test_reporting": "global and band metrics: every seed and their mean; per-observation CSV, configuration analysis, bootstrap and figures: the first predetermined seed (8813)",
+  "bands_Hz": [
+    [
+      0,
+      1000
+    ],
+    [
+      1000,
+      3000
+    ],
+    [
+      3000,
+      8000
+    ],
+    [
+      8000,
+      25000
+    ]
+  ]
+}

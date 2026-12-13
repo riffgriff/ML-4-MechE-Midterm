@@ -1,0 +1,5 @@
+model,sigma2_variant,coverage_percent,mean_width_dB,coverage_< 1 kHz,coverage_1-3 kHz,coverage_3-8 kHz,coverage_>= 8 kHz
+Bayesian linear,A: sigma2 = RSS/(m-p),93.97,19.114,87.6,98.51,98.37,86.67
+Bayesian linear,B: sigma2 = CV MSE,94.23,19.371,88.13,98.76,98.37,86.67
+Bayesian polynomial + interactions,A: sigma2 = RSS/(m-p),94.39,16.524,87.34,98.02,97.72,96.19
+Bayesian polynomial + interactions,B: sigma2 = CV MSE,94.56,17.033,87.86,98.02,97.72,96.19
